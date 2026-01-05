@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- ============================================== -->
+    <!-- DataSource Configuration (MySQL Database)     -->
+    <!-- ============================================== -->
+    <bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource">
+        <property name="driverClassName" value="com.mysql.cj.jdbc.Driver"/>
+        <property name="url" value="jdbc:mysql://localhost:3306/employeedb"/>
+        <property name="username" value="root"/>
+        <property name="password" value="root"/>
+    </bean>
+
+    <!-- ============================================== -->
+    <!-- Hibernate SessionFactory Configuration        -->
+    <!-- ============================================== -->
+    <bean id="sessionFactory" class="org.springframework.orm.hibernate5.LocalSessionFactoryBean">
+        <!-- DataSource reference -->
+        <property name="dataSource" ref="dataSource"/>
+        
+        <!-- Hibernate mapping files -->
+        <property name="mappingResources">
+            <list>
+                <value>Employee.hbm.xml</value>
+            </list>
+        </property>
+        
+        <!-- Hibernate properties -->
+        <property name="hibernateProperties">
+            <props>
+                <prop key="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</prop>
+                <prop key="hibernate.hbm2ddl.auto">update</prop>
+                <prop key="hibernate.show_sql">true</prop>
+                <prop key="hibernate.format_sql">true</prop>
+            </props>
+        </property>
+    </bean>
+
+    <!-- ============================================== -->
+    <!-- Transaction Manager                           -->
+    <!-- ============================================== -->
+    <bean id="transactionManager" class="org.springframework.orm.hibernate5.HibernateTransactionManager">
+        <property name="sessionFactory" ref="sessionFactory"/>
+    </bean>
+
+    <!-- ============================================== -->
+    <!-- DAO Bean (SessionFactory injected via setter) -->
+    <!-- ============================================== -->
+    <bean id="employeeDAO" class="com.example.dao.EmployeeDAO">
+        <property name="sessionFactory" ref="sessionFactory"/>
+    </bean>
+
+    <!-- ============================================== -->
+    <!-- Service Bean (DAO injected via setter)        -->
+    <!-- ============================================== -->
+    <bean id="employeeService" class="com.example.service.EmployeeService">
+        <property name="employeeDAO" ref="employeeDAO"/>
+    </bean>
+
+</beans>
